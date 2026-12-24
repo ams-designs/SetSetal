@@ -1,8 +1,8 @@
 # Privacy notice: draft for legal review
 
-> **Status: draft, not legal advice.** A Gambian legal adviser must check this before collectors are onboarded (Phase 3). It was written from what the code and database do on 14 November 2026. The short version residents and collectors see is the Privacy screen in the app (`privacy.*` in `src/i18n/en.json`); keep the two in step.
+> **Status: draft, not legal advice.** A Gambian legal adviser must check this before collectors are onboarded (Phase 3). It was written from what the code and database do on 24 December 2026. The short version residents and collectors see is the Privacy screen in the app (`privacy.*` in `src/i18n/en.json`); keep the two in step.
 >
-> **Gaps only the owner can fill:** the legal name and contact details of whoever is responsible for the data (decision D4), and the SMS provider (decision D5).
+> **Gaps only the owner can fill:** the legal name and contact details of whoever is responsible for the data (decision D4).
 
 ## Who is responsible
 
@@ -27,7 +27,8 @@ Calling or messaging a collector happens outside SetSetal. The collector sees th
 
 | What | Why | Who sees it |
 |---|---|---|
-| The phone number used to sign in | To sign in with an SMS code | The SetSetal team |
+| The phone number used to sign in | To sign in with a code | The SetSetal team |
+| The sign-in code, for up to a day | So an admin can call the collector and read it out | Admins, until it is used and for 1 hour at most |
 | Name or business name, vehicle, areas served, waste types, description | To publish the listing | The team; residents once the listing is approved |
 | Phone and WhatsApp numbers for residents | So residents can make contact | The team; residents **only** if the collector has ticked the consent box **and** the listing is approved |
 | The date consent was given | To prove consent | The team |
@@ -44,7 +45,6 @@ Calling or messaging a collector happens outside SetSetal. The collector sees th
 |---|---|---|
 | Supabase | Database and sign-in | European Union (Ireland, `eu-west-1`) |
 | Netlify | Hosts the website | United States and its global network |
-| **[D5: SMS provider]** | Sends sign-in codes; receives the collector's phone number | **[to confirm]** |
 | Cloudflare Turnstile (only if switched on) | Checks that a sign-in request comes from a person; collectors only | Global |
 
 These providers keep short-lived technical logs, including IP addresses, to run and protect their services. Data therefore leaves The Gambia; the adviser should confirm what the law requires for that.

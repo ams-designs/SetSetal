@@ -28,7 +28,7 @@ async function shotOf(page: Page, target: Locator, name: string): Promise<void> 
 
 async function signInAs(page: Page, phone: string): Promise<void> {
   await page.getByLabel("Your phone number").fill(phone);
-  await page.getByRole("button", { name: "Send code" }).click();
+  await page.getByRole("button", { name: "Ask for my code" }).click();
   await page.getByLabel("6-digit code").fill("123456");
   await page.getByRole("button", { name: "Sign in" }).click();
 }
@@ -97,9 +97,9 @@ test("guide screenshots", async ({ page, context }) => {
 
   // Collectors -----------------------------------------------------------------
   await navTo(page, "Join");
-  await page.getByLabel("Your phone number").fill("7123456");
+  await page.getByLabel("Your phone number").fill("877123456");
   await shot(page, "10-sign-in");
-  await page.getByRole("button", { name: "Send code" }).click();
+  await page.getByRole("button", { name: "Ask for my code" }).click();
   await page.getByLabel("6-digit code").fill("123456");
   await shot(page, "11-enter-code");
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -108,7 +108,7 @@ test("guide screenshots", async ({ page, context }) => {
   const next = () => page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("Name or business name").fill("Fatou's donkey cart");
   await next();
-  await page.getByLabel("WhatsApp number (optional)").fill("7123456");
+  await page.getByLabel("WhatsApp number (optional)").fill("877123456");
   await next();
   await page.getByRole("radio", { name: "Donkey cart" }).check();
   await shotOf(page, page.locator("#registration-form"), "12-listing-form");
@@ -143,6 +143,8 @@ test("guide screenshots", async ({ page, context }) => {
   await settle(page);
   await page.screenshot({ path: `${DIR}/21-admin-overview.png`, fullPage: true, clip: { x: 0, y: 0, width: 393, height: 1010 } });
 
+  await shotOf(page, page.locator(".admin-section", { has: page.getByRole("heading", { name: "Sign-in codes" }) }), "21a-sign-in-codes");
+
   const queued = page.locator(".admin-card", { hasText: "Fatou's donkey cart" });
   await shotOf(page, queued, "22-review-card");
   await queued.getByRole("button", { name: "Approve" }).click();
@@ -165,7 +167,7 @@ test("guide screenshots", async ({ page, context }) => {
   await page.getByRole("button", { name: "Sign out" }).click();
 
   // The collector again, now approved ---------------------------------------------
-  await signInAs(page, "7123456");
+  await signInAs(page, "877123456");
   await expect(page.getByText("Residents can find your listing.")).toBeVisible();
   await shot(page, "30-approved");
   await page.getByRole("button", { name: "I'm collecting today" }).click();

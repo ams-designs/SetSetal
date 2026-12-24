@@ -16,7 +16,7 @@ const stepCount = (page: Page) => page.locator("#step-count");
 async function fillValid(page: Page, options: { name?: string; areas?: string[] } = {}) {
   await page.getByLabel("Name or business name").fill(options.name ?? "Fatou's carts");
   await next(page);
-  await page.getByLabel("Phone number for residents").fill("712 3456");
+  await page.getByLabel("Phone number for residents").fill("87712 3456");
   await next(page);
   await page.getByRole("radio", { name: "Donkey cart" }).check();
   await next(page);
@@ -44,42 +44,80 @@ const approved: CollectorRow = {
   description: "Weekly pickups",
   consent_at: null,
   status: "approved",
-  collector_contacts: { phone: "+2207123456", whatsapp: null },
+  collector_contacts: { phone: "+220877123456", whatsapp: null },
   collector_areas: [{ area_id: "brikama" }],
   collector_waste_types: [{ waste_type_id: "household" }]
 };
 
 test.describe("signing in", () => {
-  test("a collector signs in with a code sent to their phone", async ({ page, context }) => {
+  test("a collector signs in with a code read out to them", async ({ page, context }) => {
     const { codesSent } = await mockCollectorBackend(context);
     await page.goto("./#/join");
-    await page.getByLabel("Your phone number").fill("700 0001");
-    await page.getByRole("button", { name: "Send code" }).click();
-    await expect(page.getByText("We sent a code to +2207000001.")).toBeVisible();
+    await page.getByLabel("Your phone number").fill("87700 0001");
+    await page.getByRole("button", { name: "Ask for my code" }).click();
+    await expect(page.getByText("SetSetal will call +220877000001", { exact: false })).toBeVisible();
     // The proof from the security check goes with the request, so a script
-    // can't run up the SMS bill.
-    expect(codesSent).toEqual([{ phone: "+2207000001", gotrue_meta_security: { captcha_token: "test-captcha-token-1" } }]);
+    // can't flood the admins with requests.
+    expect(codesSent).toEqual([{ phone: "+220877000001", gotrue_meta_security: { captcha_token: "test-captcha-token-1" } }]);
 
     await page.getByLabel("6-digit code").fill("123456");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByText("Signed in as +2207000001")).toBeVisible();
-    await expect(page.getByLabel("Phone number for residents")).toHaveValue("+2207000001");
+    await expect(page.getByText("Signed in as +220877000001")).toBeVisible();
+    await expect(page.getByLabel("Phone number for residents")).toHaveValue("+220877000001");
   });
 
   test("a number that isn't a phone number is caught before sending", async ({ page, context }) => {
     const { codesSent } = await mockCollectorBackend(context);
     await page.goto("./#/join");
     await page.getByLabel("Your phone number").fill("12ab");
-    await page.getByRole("button", { name: "Send code" }).click();
-    await expect(page.getByText("Enter a Gambian number as 7 digits, or a full number starting with +.")).toBeVisible();
+    await page.getByRole("button", { name: "Ask for my code" }).click();
+    await expect(page.getByText("Enter the new 9-digit number", { exact: false })).toBeVisible();
     expect(codesSent).toHaveLength(0);
+  });
+
+  // Africell, QCell and Comium moved to 9 digits in 2026; Gamcel didn't.
+  test("new 9-digit and Gamcel numbers are accepted, old 7-digit ones are not", async ({ page, context }) => {
+    const { codesSent } = await mockCollectorBackend(context);
+    await page.goto("./#/join");
+    const phone = page.getByLabel("Your phone number");
+    for (const old of ["7677033", "3939450", "6388169", "2123456", "5123456", "2207677033", "+220 767 7033"]) {
+      await phone.fill(old);
+      await page.getByRole("button", { name: "Ask for my code" }).click();
+      await expect(page.getByText("Enter the new 9-digit number", { exact: false }), old).toBeVisible();
+    }
+    expect(codesSent).toHaveLength(0);
+    for (const [typed, sent] of [["877677033", "+220877677033"], ["220 83 393 9450", "+220833939450"],
+      ["00220866388169", "+220866388169"], ["9986888", "+2209986888"], ["+447700900123", "+447700900123"]] as const) {
+      await phone.fill(typed);
+      await page.getByRole("button", { name: "Ask for my code" }).click();
+      await expect(page.getByText(`SetSetal will call ${sent} `, { exact: false })).toBeVisible();
+      await page.getByRole("button", { name: "Use a different number" }).click();
+    }
+  });
+
+  // The call that brings the code can make a small phone close the browser.
+  test("the app still waits for the code after it is closed, for an hour", async ({ page, context }) => {
+    await mockCollectorBackend(context);
+    await page.goto("./#/join");
+    await page.getByLabel("Your phone number").fill("877000001");
+    await page.getByRole("button", { name: "Ask for my code" }).click();
+    await expect(page.getByLabel("6-digit code")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("SetSetal will call +220877000001", { exact: false })).toBeVisible();
+    await expect(page.getByLabel("6-digit code")).toBeVisible();
+
+    await page.evaluate(() => localStorage.setItem("setsetal.code-phone.v1",
+      JSON.stringify({ phone: "+220877000001", at: Date.now() - 61 * 60_000 })));
+    await page.reload();
+    await expect(page.getByLabel("Your phone number")).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("setsetal.code-phone.v1"))).toBeNull();
   });
 
   test("a wrong code says so", async ({ page, context, consoleErrors }) => {
     await mockCollectorBackend(context, { verifyStatus: 403 });
     await page.goto("./#/join");
-    await page.getByLabel("Your phone number").fill("7000001");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByLabel("Your phone number").fill("877000001");
+    await page.getByRole("button", { name: "Ask for my code" }).click();
     await page.getByLabel("6-digit code").fill("000000");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByText("That code didn't work.", { exact: false })).toBeVisible();
@@ -89,8 +127,8 @@ test.describe("signing in", () => {
   test("if phone sign-in isn't switched on yet, it says so", async ({ page, context, consoleErrors }) => {
     await mockCollectorBackend(context, { otp: { status: 400, body: { msg: "Unsupported phone provider" } } });
     await page.goto("./#/join");
-    await page.getByLabel("Your phone number").fill("7000001");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByLabel("Your phone number").fill("877000001");
+    await page.getByRole("button", { name: "Ask for my code" }).click();
     await expect(page.getByText("Sign-in isn't available yet. Please try again later.")).toBeVisible();
     ignoreFailedRequests(consoleErrors);
   });
@@ -137,8 +175,12 @@ test.describe("registering", () => {
     await next(page);
     await page.getByLabel("WhatsApp number (optional)").fill("12");
     await next(page);
-    await expect(page.getByText("Enter the WhatsApp number as 7 digits", { exact: false })).toBeVisible();
+    await expect(page.getByText("Or leave it empty.", { exact: false })).toBeVisible();
     await expect(stepCount(page)).toHaveText("Step 2 of 6");
+    // The old 7 digits are right for WhatsApp, though not for calls.
+    await page.getByLabel("WhatsApp number (optional)").fill("7677033");
+    await next(page);
+    await expect(stepCount(page)).toHaveText("Step 3 of 6");
   });
 
   test("the preview shows what residents will see and submits it for review", async ({ page, context }) => {
@@ -163,7 +205,7 @@ test.describe("registering", () => {
     await expect(page.getByText("Waiting for review")).toBeVisible();
     expect(saved).toEqual([{
       p_id: null, p_name: "Fatou's carts", p_vehicle_type: "donkey-cart", p_description: "",
-      p_phone: "+2207123456", p_whatsapp: null, p_areas: ["brikama", "nyambai"],
+      p_phone: "+220877123456", p_whatsapp: null, p_areas: ["brikama", "nyambai"],
       p_waste_types: ["garden", "recyclables"], p_consent: true
     }]);
   });
@@ -243,7 +285,7 @@ test.describe("an existing listing", () => {
     await expect(page.getByText("Reason: The phone number didn't answer")).toBeVisible();
     await page.getByRole("button", { name: "Edit my listing" }).click();
     await expect(page.getByLabel("Name or business name")).toHaveValue("Fatou's carts");
-    await expect(page.getByLabel("Phone number for residents")).toHaveValue("+2207123456");
+    await expect(page.getByLabel("Phone number for residents")).toHaveValue("+220877123456");
     await expect(page.getByRole("checkbox", { name: "Brikama", includeHidden: true })).toBeChecked();
     await expect(page.getByRole("checkbox", { name: "Household bags", includeHidden: true })).toBeChecked();
     await expect(stepCount(page)).toHaveText("Step 1 of 6");
@@ -274,7 +316,7 @@ test.describe("an existing listing", () => {
 
 test.describe("shared phones and honest saving", () => {
   test("a sign-in unused for over a week ends", async ({ page, context }) => {
-    await signIn(page, "+2207000001", 8);
+    await signIn(page, "+220877000001", 8);
     await mockCollectorBackend(context, { listing: approved });
     await page.goto("./#/join");
     await expect(page.getByLabel("Your phone number")).toBeVisible();
@@ -282,18 +324,18 @@ test.describe("shared phones and honest saving", () => {
   });
 
   test("a busy sign-in server doesn't sign the collector out", async ({ page, context, consoleErrors }) => {
-    await signIn(page, "+2207000001", 0, -1);
+    await signIn(page, "+220877000001", 0, -1);
     await mockCollectorBackend(context, { listing: approved });
     await context.route(/\/auth\/v1\/token\?grant_type=refresh_token/, (route) =>
       route.fulfill({ status: 429, json: { msg: "Request rate limit reached" } }));
     await page.goto("./#/join");
-    await expect(page.getByText("Signed in as +2207000001")).toBeVisible();
+    await expect(page.getByText("Signed in as +220877000001")).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem("setsetal.session.v1"))).not.toBeNull();
     ignoreFailedRequests(consoleErrors);
   });
 
   test("a refused refresh token ends the sign-in", async ({ page, context, consoleErrors }) => {
-    await signIn(page, "+2207000001", 0, -1);
+    await signIn(page, "+220877000001", 0, -1);
     await mockCollectorBackend(context, { listing: approved });
     await context.route(/\/auth\/v1\/token\?grant_type=refresh_token/, (route) =>
       route.fulfill({ status: 400, json: { msg: "Invalid Refresh Token" } }));
@@ -308,7 +350,7 @@ test.describe("shared phones and honest saving", () => {
     await mockCollectorBackend(context, { listing: approved });
     await page.goto("./#/join");
     await expect(page.getByText("Residents can find your listing.")).toBeVisible();
-    await expect(page.getByText("Signed in as +2207000001")).toBeVisible();
+    await expect(page.getByText("Signed in as +220877000001")).toBeVisible();
     await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   });
 

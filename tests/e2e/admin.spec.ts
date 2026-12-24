@@ -10,7 +10,7 @@ const waiting = {
   consent_at: "2026-10-26T10:00:00Z",
   status: "submitted",
   updated_at: "2026-10-26T10:00:00Z",
-  collector_contacts: { phone: "+2207123456", whatsapp: null },
+  collector_contacts: { phone: "+220877123456", whatsapp: null },
   collector_areas: [{ area_id: "brikama" }],
   collector_waste_types: [{ waste_type_id: "household" }, { waste_type_id: "garden" }]
 };
@@ -53,6 +53,8 @@ async function mockAdmin(context: BrowserContext, options: {
   reportAlreadyClosed?: boolean;
   activityStatus?: number;
   activity?: object;
+  codes?: object[];
+  codesStatus?: number;
 } = {}) {
   const actions: Request[] = [];
   await context.route(/\/auth\/v1\/logout/, (route) => route.fulfill({ status: 204, body: "" }));
@@ -72,6 +74,8 @@ async function mockAdmin(context: BrowserContext, options: {
   });
   await context.route(/\/rest\/v1\/rpc\/admin_activity/, (route) =>
     options.activityStatus ? route.fulfill({ status: options.activityStatus, json: {} }) : route.fulfill({ json: options.activity ?? activity }));
+  await context.route(/\/rest\/v1\/rpc\/admin_sign_in_codes/, (route) =>
+    options.codesStatus ? route.fulfill({ status: options.codesStatus, json: {} }) : route.fulfill({ json: options.codes ?? [] }));
   await context.route(/\/rest\/v1\/audit_log/, (route) => route.fulfill({ json: history }));
   await context.route(/\/rest\/v1\/reports/, (route) => {
     if (route.request().method() === "PATCH") {
@@ -104,6 +108,49 @@ test("signed out, the admin screen asks to sign in first", async ({ page }) => {
   await page.getByRole("button", { name: "Sign in with your phone instead" }).click();
   await expectScreen(page, "Register your service", "#/join");
   await expect(page.getByLabel("Your phone number")).toBeVisible();
+});
+
+test.describe("sign-in codes for collectors", () => {
+  const codes = [
+    { phone: "+220877000011", code: "111222", requested_at: new Date(Date.now() - 5 * 60_000).toISOString(), listing: "<i>Lamin</i>" },
+    { phone: "+220833000022", code: "333444", requested_at: new Date().toISOString(), listing: null }
+  ];
+
+  test("an admin sees who is waiting, and is told to call the number", async ({ page, context }) => {
+    await signIn(page);
+    await mockAdmin(context, { codes });
+    await page.goto("./#/admin");
+    await expect(page.getByRole("heading", { name: "Sign-in codes (2)" })).toBeVisible();
+    await expect(page.getByText("Never give a code to someone who calls or messages you", { exact: false })).toBeVisible();
+    const known = page.locator(".admin-card", { hasText: "+220877000011" });
+    await expect(known).toContainText("111222");
+    await expect(known).toContainText("<i>Lamin</i>");
+    await expect(known.getByRole("link", { name: "Call +220877000011" })).toHaveAttribute("href", "tel:+220877000011");
+    await expect(page.locator(".admin-card", { hasText: "+220833000022" })).toContainText("New collector");
+    expect(await smallTargets(page)).toEqual([]);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+  });
+
+  test("checking again shows a new request", async ({ page, context }) => {
+    await signIn(page);
+    const waitingCodes: object[] = [];
+    await mockAdmin(context, { codes: waitingCodes });
+    await page.goto("./#/admin");
+    await expect(page.getByText("Nobody is waiting for a code.")).toBeVisible();
+    waitingCodes.push(codes[1]!);
+    await page.getByRole("button", { name: "Check for new codes" }).click();
+    await expect(page.getByText("333444")).toBeVisible();
+  });
+
+  test("if the codes can't be loaded, the rest of the screen still works", async ({ page, context, consoleErrors }) => {
+    await signIn(page);
+    await mockAdmin(context, { codesStatus: 404 });
+    await page.goto("./#/admin");
+    await expect(page.getByText("The sign-in codes couldn't be loaded.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Review queue (1)" })).toBeVisible();
+    ignoreFailedRequests(consoleErrors);
+  });
 });
 
 test.describe("signing in by email", () => {
@@ -215,7 +262,7 @@ test("an admin sees the review queue, live listings, reports and history", async
   await page.goto("./#/admin");
   await expect(page.getByRole("heading", { name: "Review queue (1)" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 3, name: "Fatou's carts" })).toBeVisible();
-  await expect(page.locator(".admin-card").first()).toContainText("+2207123456");
+  await expect(page.locator(".admin-card").first()).toContainText("+220877123456");
   await expect(page.locator(".admin-card").first()).toContainText("Household bags, Garden waste");
   await expect(page.getByText("The cart blocks the road")).toBeVisible();
   // History text from the server is shown as text.
@@ -319,7 +366,7 @@ test("signing out clears the admin screen for the next person", async ({ page, c
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.goto("./#/admin");
   await expect(page.getByText("Sign in to use the admin tools.")).toBeVisible();
-  await expect(page.getByText("+2207123456")).toHaveCount(0);
+  await expect(page.getByText("+220877123456")).toHaveCount(0);
 });
 
 test("signing in from the admin screen says why", async ({ page }) => {

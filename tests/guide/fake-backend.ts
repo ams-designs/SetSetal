@@ -34,7 +34,7 @@ interface Report {
   collector_id: string | null;
 }
 
-export const ADMIN_PHONE = "+2207000002";
+export const ADMIN_PHONE = "+220877000002";
 const ADMIN_ID = "00000000-0000-4000-8000-00000000000a";
 const today = () => new Date().toISOString().slice(0, 10);
 const daysAgo = (days: number, hour = 9) => {
@@ -54,21 +54,21 @@ export function createBackend() {
   ];
   const listings: Listing[] = [
     {
-      id: uuid(1), owner: userFor("+2207000011"), name: "Lamin's tricycle", vehicle_type: "tricycle",
+      id: uuid(1), owner: userFor("+220877000011"), name: "Lamin's tricycle", vehicle_type: "tricycle",
       description: "Household bags and garden waste, Monday to Saturday.", consent_at: daysAgo(12), status: "approved",
-      updated_at: daysAgo(11), available_on: today(), phone: "+2207000011", whatsapp: "+2207000011",
+      updated_at: daysAgo(11), available_on: today(), phone: "+220877000011", whatsapp: "+220877000011",
       areas: ["brikama", "brikama-nyambai"], waste: ["household", "garden"]
     },
     {
-      id: uuid(2), owner: userFor("+2207000012"), name: "Awa's horse cart", vehicle_type: "horse-cart",
+      id: uuid(2), owner: userFor("+220877000012"), name: "Awa's horse cart", vehicle_type: "horse-cart",
       description: "Garden waste and bulky items around Kabafita.", consent_at: daysAgo(9), status: "approved",
-      updated_at: daysAgo(8), available_on: null, phone: "+2207000012", whatsapp: null,
+      updated_at: daysAgo(8), available_on: null, phone: "+220877000012", whatsapp: null,
       areas: ["brikama-kabafita"], waste: ["garden", "bulky"]
     },
     {
-      id: uuid(3), owner: userFor("+2207000013"), name: "Musa's van", vehicle_type: "small-van",
+      id: uuid(3), owner: userFor("+220877000013"), name: "Musa's van", vehicle_type: "small-van",
       description: "Small loads and recyclables.", consent_at: daysAgo(20), status: "suspended",
-      updated_at: daysAgo(3), available_on: null, phone: "+2207000013", whatsapp: "+2207000013",
+      updated_at: daysAgo(3), available_on: null, phone: "+220877000013", whatsapp: "+220877000013",
       areas: ["brikama"], waste: ["household", "recyclables"]
     }
   ];
@@ -187,6 +187,8 @@ export function createBackend() {
         if (name in events) events[name]++;
         return empty(201);
       }
+      case "rpc/admin_sign_in_codes":
+        return route.fulfill({ json: [{ phone: "+220877000014", code: "482913", requested_at: new Date().toISOString(), listing: null }] });
       case "rpc/admin_activity":
         return json({
           days: 30, totals: events,

@@ -2,7 +2,7 @@ import { test, expect, chooseReason, details, mockListings, mockLookups, pickAre
 
 const cart = {
   id: "8b0c7a52-3f1e-4f43-9a51-1c2d3e4f5a61", name: "Brikama Donkey Cart", vehicle_type: "donkey-cart",
-  description: "", phone: "+2207000001", whatsapp: "+2207000001", areas: ["brikama"], waste_types: ["household"],
+  description: "", phone: "+220877000001", whatsapp: "+220877000001", areas: ["brikama"], waste_types: ["household"],
   available_today: false
 };
 

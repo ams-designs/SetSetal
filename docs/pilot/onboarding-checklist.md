@@ -6,7 +6,7 @@ Aim: 10–20 collectors in Brikama, including cart and tricycle operators. Allow
 
 1. **Explain** what SetSetal is: a list residents search. It is not an employer, takes no payment and promises no work.
 2. **On their phone,** open the address on the poster and tap **Install app** if it is offered.
-3. **Join → sign in** with their number and the SMS code. If the phone is shared, tell them to sign out afterwards.
+3. **Join → sign in** with their number. On your own phone, open the admin screen, tap **Check for new codes**, **call their number** and read out the code. Their phone ringing also shows the number is theirs. If the phone is shared, tell them to sign out afterwards.
 4. **Fill in the listing together.** They choose the areas and waste types; do not choose for them.
 5. **Consent.** Read the tick-box aloud: "Show my phone and WhatsApp numbers to residents once my listing is approved." It is their choice. Without it residents see the listing but cannot call.
 6. **Preview, then Submit for review.**

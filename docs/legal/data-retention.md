@@ -1,6 +1,6 @@
 # Data retention policy: draft for legal review
 
-> **Status: draft.** To be checked with `privacy-notice.md` by a Gambian legal adviser. The periods are enforced by code, so change both together: `supabase/migrations/20261114090300_retention_and_erasure.sql` (`private.apply_retention()`), `src/listings.ts` and `src/reports.ts`.
+> **Status: draft.** To be checked with `privacy-notice.md` by a Gambian legal adviser. The periods are enforced by code, so change both together: the latest migration that defines `private.apply_retention()` (`supabase/migrations/20261224120000_admin_sign_in_codes.sql`), `src/listings.ts` and `src/reports.ts`.
 
 | Data | Kept for | Removed by |
 |---|---|---|
@@ -8,6 +8,8 @@
 | Anonymous usage counts | 12 months | Nightly clean-up |
 | Listing, contact numbers, areas, waste types | Until the collector deletes them or the account | The collector, in the app; immediately |
 | Sign-in (phone number) | Until the collector deletes the account | The collector, in the app; immediately |
+| Sign-in code and the number that asked for it | Shown to admins until used, 1 hour at most; removed within a day | The next request, or the nightly clean-up |
+| A number waiting for a code, on the collector's phone | 1 hour | The app |
 | Decision record (audit log) of an existing listing | As long as the listing exists | — |
 | Decision record of a deleted listing | 12 months after the decision | Nightly clean-up |
 | Listings saved on a resident's phone | 7 days; phone numbers 48 hours | The app |

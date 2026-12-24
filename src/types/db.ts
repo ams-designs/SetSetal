@@ -48,6 +48,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           user_id: string
@@ -66,6 +67,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           district: string
@@ -92,6 +94,7 @@ export type Database = {
           reason: string
           to_status: Database["public"]["Enums"]["collector_status"]
         }
+        ComputedFields: never
         Insert: {
           actor?: string | null
           collector_id?: string | null
@@ -132,6 +135,7 @@ export type Database = {
           area_id: string
           collector_id: string
         }
+        ComputedFields: never
         Insert: {
           area_id: string
           collector_id: string
@@ -171,6 +175,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           collector_id: string
           phone?: string | null
@@ -205,6 +210,7 @@ export type Database = {
           collector_id: string
           waste_type_id: string
         }
+        ComputedFields: never
         Insert: {
           collector_id: string
           waste_type_id: string
@@ -250,6 +256,7 @@ export type Database = {
           updated_at: string
           vehicle_type: string
         }
+        ComputedFields: never
         Insert: {
           available_on?: string | null
           consent_at?: string | null
@@ -296,6 +303,7 @@ export type Database = {
           vehicle: string | null
           waste: string | null
         }
+        ComputedFields: never
         Insert: {
           area?: string | null
           channel?: string | null
@@ -341,6 +349,7 @@ export type Database = {
           id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           id: string
@@ -365,6 +374,7 @@ export type Database = {
           status: Database["public"]["Enums"]["report_status"]
           type: string
         }
+        ComputedFields: never
         Insert: {
           collector_id?: string | null
           created_at?: string
@@ -417,6 +427,7 @@ export type Database = {
           id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           id: string
@@ -435,6 +446,7 @@ export type Database = {
           id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           id: string
@@ -462,6 +474,7 @@ export type Database = {
           waste_types: string[] | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "collectors_vehicle_type_fkey"
@@ -475,9 +488,14 @@ export type Database = {
     }
     Functions: {
       admin_activity: { Args: { p_days?: number }; Returns: Json }
-      app_lookups: { Args: never; Returns: Json }
-      delete_my_account: { Args: never; Returns: undefined }
-      owner_edit_reason: { Args: never; Returns: string }
+      admin_sign_in_codes: { Args: Record<PropertyKey, never>; Returns: Json }
+      app_lookups: { Args: Record<PropertyKey, never>; Returns: Json }
+      delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      keep_sign_in_code: { Args: { event: Json }; Returns: Json }
+      owner_edit_reason: { Args: Record<PropertyKey, never>; Returns: string }
       save_my_listing: {
         Args: {
           p_areas: string[]

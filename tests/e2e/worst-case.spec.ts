@@ -10,13 +10,13 @@ const areas = [{ id: "brikama", name: "Brikama" }, { id: "long", name: LONG_AREA
 const listing = { description: "", whatsapp: null, available_today: false, updated_at: null };
 const rows = [
   { ...listing, id: "w1", name: "Ebrima Jallow & Sons Waste Collection and Recycling Services (Brikama) Ltd", vehicle_type: "private-truck",
-    phone: "+2207654321", whatsapp: "+447700900123", areas: areas.map((area) => area.id),
+    phone: "+220877654321", whatsapp: "+447700900123", areas: areas.map((area) => area.id),
     waste_types: ["household", "garden", "bulky", "recyclables", "business"], available_today: true },
-  { ...listing, id: "w2", name: "Jo", vehicle_type: "donkey-cart", phone: "+2203000000", areas: ["long"], waste_types: ["household"] },
+  { ...listing, id: "w2", name: "Jo", vehicle_type: "donkey-cart", phone: "+220833000000", areas: ["long"], waste_types: ["household"] },
   { ...listing, id: "w3", name: "KANIFING MUNICIPAL COUNCIL WASTE MANAGEMENT UNIT — WEST COAST REGION OFFICE", vehicle_type: "municipal-truck",
     phone: null, areas: ["brikama"], waste_types: ["household"] },
-  { ...listing, id: "w4", name: "Lamin's tricycle", vehicle_type: "tricycle", phone: "+2207000011", areas: ["kabafita"], waste_types: ["household"] },
-  { ...listing, id: "w5", name: "Lamin's tricycle", vehicle_type: "tricycle", phone: "+2207000012", areas: ["nyambai"], waste_types: ["household"] }
+  { ...listing, id: "w4", name: "Lamin's tricycle", vehicle_type: "tricycle", phone: "+220877000011", areas: ["kabafita"], waste_types: ["household"] },
+  { ...listing, id: "w5", name: "Lamin's tricycle", vehicle_type: "tricycle", phone: "+220877000012", areas: ["nyambai"], waste_types: ["household"] }
 ];
 
 const scrollsSideways = (page: import("@playwright/test").Page) =>
