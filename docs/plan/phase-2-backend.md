@@ -18,7 +18,7 @@
 - [ ] Phone OTP sign-in for collectors (Supabase Auth with an SMS provider). Residents get no sign-in.
   - [x] App side (`src/auth.ts`): code by SMS, session refresh, sign-out, and sign-in ends after 7 days unused (shared phones).
   - [ ] Switch on the phone provider in the Supabase dashboard, with test numbers for development.
-  - [x] Codes without SMS (24 Dec 2026): the Send SMS hook keeps the code for an admin to read out by phone (`20261224120000_admin_sign_in_codes.sql`, the Sign-in codes section in `src/admin.ts`). Not deployed yet: `docs/pilot/launch-checklist.md`, step 2.
+  - [x] Codes without SMS (24 Dec 2026): the Send SMS hook keeps the code for an admin to read out by phone (`20261224120000_admin_sign_in_codes.sql`, the Sign-in codes section in `src/admin.ts`). The migration is live; the hook and phone sign-in still have to be switched on: `docs/pilot/launch-checklist.md`, step 2.
   - [ ] **Before launch:** set Supabase Auth SMS rate limits and turn on a captcha for `/otp` (needs `captcha_token` in the request), so nobody can run up the SMS bill.
     - [x] App side (`src/captcha.ts`): with `VITE_TURNSTILE_SITE_KEY` set, the sign-in form shows a Cloudflare Turnstile check and sends its token with the code request. Residents never load it.
     - [ ] Owner: create the Turnstile widget, put the secret in Supabase and the site key in Netlify, and set the rate limits (`docs/pilot/launch-checklist.md`, step 2).

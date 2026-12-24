@@ -21,7 +21,8 @@ Do these once, in order. Steps marked **owner** need a decision or an account th
 
 Supabase Auth hands each code to the app's database instead of texting it. It appears on the admin screen, and an admin calls the collector and reads it out. This is free, and suits 10-20 collectors signed up in person.
 
-- [ ] Apply `20261224120000_admin_sign_in_codes.sql` with `supabase db push`, regenerate the types, then publish the code that goes with it.
+- [x] (Done 24 Dec 2026.) Apply `20261224120000_admin_sign_in_codes.sql` with `supabase db push` and regenerate the types.
+- [ ] Publish the code that goes with it: merge `adlai_changes` into `main`.
 - [ ] Supabase dashboard → Authentication → Hooks → **Send SMS**: choose Postgres, schema `public`, function `keep_sign_in_code`, and switch it on. Do this **before** the next step.
 - [ ] Authentication → Sign In / Providers → Phone: switch on. Set the code to 6 digits and its expiry to **3600** seconds: the app tells collectors a code works for an hour. If the dashboard insists on an SMS provider's details, stop and check: Supabase's documentation doesn't say whether they are needed with the hook on.
 - [ ] Try it: on the Join screen ask for a code with your own number, open `/#/admin` as an admin, and sign in with the code shown there. The code then disappears from the admin screen.
