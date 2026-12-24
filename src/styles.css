@@ -516,6 +516,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   padding: 4px 20px 10px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
+  scroll-padding-inline: 20px;
   scrollbar-width: none;
 }
 .vehicle-chips::-webkit-scrollbar { display: none; }
@@ -548,7 +549,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .results-count { margin: 4px 0 10px; color: var(--muted); font-size: 17px; font-weight: 700; }
 
 /* A collector card: picture and name open the details; Call is one tap. */
-.collector-list { display: grid; gap: 14px; }
+.collector-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .collector-card {
   padding: 14px;
   background: var(--white);
@@ -606,7 +607,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 }
 .today-label { color: var(--white); background: var(--green); }
 .today-label .icon { width: 20px; height: 20px; }
-.demo-label { color: #6B4A00; background: #FDF1D3; border: 1px solid #F0D58C; border-radius: 10px; }
+.demo-label { margin-right: 0; padding-inline: 8px; color: #6B4A00; background: #FDF1D3; border: 1px solid #F0D58C; border-radius: 10px; white-space: normal; }
 .waste-list { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; padding: 0; list-style: none; }
 .waste-list li { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 600; }
 .waste-list .picture { width: 30px; height: 30px; }

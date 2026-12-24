@@ -43,6 +43,24 @@ test.describe("worst-case data", () => {
     });
   }
 
+  for (const width of [320, 393]) {
+    test(`demonstration cards and vehicle buttons line up with the page at ${width}px`, async ({ page, context }) => {
+      await mockListings(context, []);
+      await page.setViewportSize({ width, height: 851 });
+      await page.goto("./#/find");
+      await expect(page.locator(".collector-card .demo-label").first()).toBeVisible();
+      expect(await scrollsSideways(page)).toBe(false);
+      const edges = (selector: string) => page.locator(selector).first().evaluate((el) => {
+        const { left, right } = el.getBoundingClientRect();
+        return { left, right };
+      });
+      const heading = await edges("#find .page-heading");
+      expect(await edges(".collector-card")).toEqual(heading);
+      expect((await edges(".vehicle-chip")).left).toBe(heading.left);
+      expect((await edges(".collector-card .demo-label")).right).toBeLessThan(heading.right);
+    });
+  }
+
   test("a long area name is limited to two lines on the area button", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 851 });
     await page.goto("./#/find");
