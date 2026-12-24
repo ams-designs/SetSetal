@@ -1,6 +1,7 @@
 // The admin screen: review queue, reports, live and hidden listings, history,
-// areas and usage counts. Admins sign in with the same phone code as
-// collectors, or with a code sent by email until SMS is switched on. The
+// areas and usage counts. It also shows collectors' sign-in codes, to
+// read out by phone. Admins sign in with a code sent by email, or with a phone
+// code as collectors do. The
 // database decides what an admin may do (RLS and
 // set_collector_status); this screen only shows it.
 import { t, type MessageKey } from "./i18n";
@@ -65,6 +66,15 @@ interface Activity {
   contacts: { name: string; call: number; whatsapp: number }[];
 }
 
+// A collector waiting to sign in: an admin calls the number and reads the code out.
+interface SignInCode {
+  phone: string;
+  code: string;
+  requested_at: string;
+  // Their listing's name, or null for someone new.
+  listing: string | null;
+}
+
 interface AuditRow {
   id: number;
   from_status: ListingStatus | null;
@@ -83,6 +93,8 @@ interface AdminData {
   closedReports: ClosedReport[];
   history: AuditRow[];
   areas: AdminArea[];
+  // Null when they couldn't be loaded, like the counts below.
+  codes: SignInCode[] | null;
   // Null when the counts couldn't be loaded; the rest of the screen still works.
   activity: Activity | null;
 }
@@ -121,8 +133,18 @@ async function loadActivity(session: Session): Promise<Activity | null> {
   }
 }
 
+async function loadCodes(session: Session): Promise<SignInCode[] | null> {
+  try {
+    const codes = await getJSON<SignInCode[]>(session, "rpc/admin_sign_in_codes");
+    return Array.isArray(codes) ? codes : null;
+  } catch (failure) {
+    if (failure === "signed-out") throw failure;
+    return null;
+  }
+}
+
 async function loadData(session: Session): Promise<AdminData> {
-  const [queue, live, hidden, reports, closedReports, history, areaRows, activity] = await Promise.all([
+  const [queue, live, hidden, reports, closedReports, history, areaRows, activity, codes] = await Promise.all([
     // Oldest first, so nobody waits longest.
     getJSON<AdminListing[]>(session, `collectors?select=${LISTING_FIELDS}&status=eq.submitted&order=updated_at.asc`),
     getJSON<AdminListing[]>(session, `collectors?select=${LISTING_FIELDS}&status=eq.approved&order=name.asc`),
@@ -132,9 +154,10 @@ async function loadData(session: Session): Promise<AdminData> {
       "&status=neq.open&order=resolved_at.desc&limit=30"),
     getJSON<AuditRow[]>(session, "audit_log?select=id,from_status,to_status,reason,created_at,collectors(name)&order=id.desc&limit=30"),
     getJSON<AdminArea[]>(session, "areas?select=id,name,district,active,sort_order&order=sort_order.asc,name.asc"),
-    loadActivity(session)
+    loadActivity(session),
+    loadCodes(session)
   ]);
-  return { queue, live, hidden, reports, closedReports, history, areas: areaRows, activity };
+  return { queue, live, hidden, reports, closedReports, history, areas: areaRows, activity, codes };
 }
 
 // "offline": never sent, so nothing changed. "unknown": sent but no clear
@@ -400,6 +423,34 @@ function activitySection(activity: Activity | null): string {
       </section>`;
 }
 
+const HOUR = 60 * 60 * 1000;
+
+function codeCard(entry: SignInCode): string {
+  const until = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" })
+    .format(new Date(new Date(entry.requested_at).getTime() + HOUR));
+  return `
+      <article class="panel admin-card">
+        <h3>${escapeHTML(entry.phone)}</h3>
+        <p class="muted">${escapeHTML(entry.listing ?? t("admin.codes.new"))} · ${escapeHTML(t("admin.codes.until", { time: until }))}</p>
+        <p class="sign-in-code">${escapeHTML(entry.code)}</p>
+        <div class="card-actions">
+          <a class="button primary" href="tel:${escapeHTML(entry.phone)}">${escapeHTML(t("admin.codes.call", { phone: entry.phone }))}</a>
+        </div>
+      </article>`;
+}
+
+function codesSection(codes: SignInCode[] | null): string {
+  const body = !codes ? `<p class="muted">${escapeHTML(t("admin.codes.unavailable"))}</p>`
+    : !codes.length ? `<p class="muted">${escapeHTML(t("admin.codes.empty"))}</p>`
+    : `<p class="notice">${escapeHTML(t("admin.codes.rule"))}</p>${codes.map(codeCard).join("")}`;
+  return `
+      <section class="admin-section">
+        <h2>${escapeHTML(t("admin.codes.title"))} <span class="muted">(${codes?.length ?? "–"})</span></h2>
+        ${body}
+        <button class="button secondary full-width" type="button" id="admin-codes-refresh">${escapeHTML(t("admin.codes.refresh"))}</button>
+      </section>`;
+}
+
 function section(title: MessageKey, count: number, body: string, empty: MessageKey): string {
   return `
       <section class="admin-section">
@@ -421,6 +472,7 @@ function renderData(data: AdminData): void {
         <article class="stat-card"><span>${escapeHTML(t("admin.openReports"))}</span><strong>${escapeHTML(data.reports.length)}</strong></article>
         <article class="stat-card"><span>${escapeHTML(t("admin.live"))}</span><strong>${escapeHTML(data.live.length)}</strong></article>
       </div>
+      ${codesSection(data.codes)}
       ${section("admin.queueTitle", data.queue.length, cards(data.queue), "admin.queueEmpty")}
       ${section("admin.reportsTitle", data.reports.length, data.reports.map(reportCard).join(""), "admin.reportsEmpty")}
       ${section("admin.liveTitle", data.live.length, cards(data.live), "admin.liveEmpty")}
@@ -489,7 +541,7 @@ export async function renderAdmin(): Promise<void> {
 }
 
 // Email sign-in ----------------------------------------------------------------------
-// Until SMS codes are switched on, an admin signs in with a code sent to an
+// An admin signs in with a code sent to an
 // email address the project owner has set up in Supabase. Collectors still
 // sign in with their phone.
 
@@ -517,7 +569,7 @@ function showEmailSignIn(): void {
           <label for="admin-email">${text("admin.email.label")}</label>
           <input id="admin-email" name="email" type="email" autocomplete="email" required maxlength="254">
           <div id="admin-captcha"></div>
-          <button id="admin-email-send" class="button primary" type="submit">${text("join.signin.send")}</button>
+          <button id="admin-email-send" class="button primary" type="submit">${text("admin.email.send")}</button>
         </form>
         <form id="admin-code-form"${sent ? "" : " hidden"}>
           <h2>${text("join.signin.codeTitle")}</h2>
@@ -675,7 +727,7 @@ export function bindAdmin(): void {
         () => void refreshLookups());
       return;
     }
-    if (target.closest("#admin-refresh")) void renderAdmin();
+    if (target.closest("#admin-refresh, #admin-codes-refresh")) void renderAdmin();
     if (target.closest("#admin-email-change")) changeEmail();
     if (target.closest("#admin-sign-in")) signInThen("admin");
     if (target.closest("#admin-sign-out")) void signOutHere();

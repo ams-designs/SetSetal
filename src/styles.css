@@ -744,6 +744,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   font-weight: 800;
 }
 .phone-input input { border-radius: 0 12px 12px 0; font-size: 22px; letter-spacing: .04em; }
+.sign-in-code { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: .2em; }
 .code-input { font-size: 30px; font-weight: 800; text-align: center; letter-spacing: .4em; }
 
 /* Join: one question per screen. */

@@ -162,12 +162,12 @@ test.describe("the sign-in security check", () => {
     const { codesSent } = await mockCollectorBackend(context);
     await page.goto("./#/join");
     await page.getByLabel("Your phone number").fill("877000001");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Ask for my code" }).click();
     await expect(page.getByRole("button", { name: "Sending…" })).toBeDisabled();
     expect(codesSent).toHaveLength(0);
     // The check passes while the collector waits, and the code goes out.
     await page.evaluate(() => (window as Window & { turnstilePass?: () => void }).turnstilePass?.());
-    await expect(page.getByText("We sent a code to +220877000001.")).toBeVisible();
+    await expect(page.getByText("SetSetal will call +220877000001", { exact: false })).toBeVisible();
     expect(codesSent).toHaveLength(1);
   });
 
@@ -175,12 +175,12 @@ test.describe("the sign-in security check", () => {
     const { codesSent } = await mockCollectorBackend(context);
     await page.goto("./#/join");
     await page.getByLabel("Your phone number").fill("877000001");
-    await page.getByRole("button", { name: "Send code" }).click();
-    await expect(page.getByText("We sent a code to +220877000001.")).toBeVisible();
+    await page.getByRole("button", { name: "Ask for my code" }).click();
+    await expect(page.getByText("SetSetal will call +220877000001", { exact: false })).toBeVisible();
     await page.getByRole("button", { name: "Use a different number" }).click();
     await page.getByLabel("Your phone number").fill("877000002");
-    await page.getByRole("button", { name: "Send code" }).click();
-    await expect(page.getByText("We sent a code to +220877000002.")).toBeVisible();
+    await page.getByRole("button", { name: "Ask for my code" }).click();
+    await expect(page.getByText("SetSetal will call +220877000002", { exact: false })).toBeVisible();
     const tokens = (codesSent as { gotrue_meta_security: { captcha_token: string } }[]).map((body) => body.gotrue_meta_security.captcha_token);
     expect(new Set(tokens).size).toBe(2);
   });
@@ -189,7 +189,7 @@ test.describe("the sign-in security check", () => {
     await mockCollectorBackend(context, { otp: { status: 400, body: { msg: "captcha verification process failed" } } });
     await page.goto("./#/join");
     await page.getByLabel("Your phone number").fill("877000001");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Ask for my code" }).click();
     await expect(page.getByText("The security check didn't pass. Please try again.")).toBeVisible();
     ignoreFailedRequests(consoleErrors);
   });

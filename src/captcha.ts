@@ -1,5 +1,5 @@
 // An optional "are you a person?" check before a sign-in code is sent, so
-// nobody can run up the SMS bill with a script. It is on only when the build
+// nobody can flood the admins with code requests from a script. It is on only when the build
 // has a Cloudflare Turnstile site key (VITE_TURNSTILE_SITE_KEY) and Supabase
 // Auth has the matching secret; without a key, sign-in works as before.
 //

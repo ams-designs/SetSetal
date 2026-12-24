@@ -7,7 +7,7 @@ Set aside on 14–15 November 2026 while finishing the phases. None of them stop
 | # | Question | Why it matters | Default taken |
 |---|---|---|---|
 | Q1 | **Who legally owns the data?** (decision D4) A person, a business or an organisation, with an address and a contact | The privacy notice must name them; the Play account must be theirs | The app says "the SetSetal team". `docs/legal/privacy-notice.md` has the gaps marked |
-| Q2 | **How are sign-in codes sent, and what is the monthly budget?** (D5) A paid SMS provider, or an Android phone as a gateway | Collectors cannot sign in until this is switched on in Supabase | Nothing is switched on. The app says "Sign-in isn't available yet" |
+| Q2 | **How are sign-in codes sent, and what is the monthly budget?** (D5) A paid SMS provider, or an Android phone as a gateway | Collectors cannot sign in until this is switched on in Supabase | No SMS for the pilot: an admin sees the code and reads it out by phone, which costs nothing. Built, but not switched on; until then the app says "Sign-in isn't available yet" |
 | Q3 | **Which neighbourhoods of Brikama?** (D3) | Collectors choose their areas from this list | Only `Brikama` exists. Add the rest on the admin screen under Areas: no code needed |
 | Q4 | **Who is the first admin?** Their phone number | Someone has to approve listings | Nobody. The step is in `docs/pilot/launch-checklist.md` |
 | Q5 | **Which Gambian legal adviser will check the privacy notice and retention policy?** | Phase 3 requires it before onboarding | Drafts are in `docs/legal/`, with questions for the adviser |

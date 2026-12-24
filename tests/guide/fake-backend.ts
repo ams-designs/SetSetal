@@ -187,6 +187,8 @@ export function createBackend() {
         if (name in events) events[name]++;
         return empty(201);
       }
+      case "rpc/admin_sign_in_codes":
+        return route.fulfill({ json: [{ phone: "+220877000014", code: "482913", requested_at: new Date().toISOString(), listing: null }] });
       case "rpc/admin_activity":
         return json({
           days: 30, totals: events,

@@ -17,19 +17,25 @@ Do these once, in order. Steps marked **owner** need a decision or an account th
   - [x] Pushed and checked 23 Nov 2026: 124 passed, 4 skipped. The one failure is the captcha sign-in test, which needs `VITE_TURNSTILE_SITE_KEY` set in Netlify (step 2).
   - [x] Checked again 26 Nov 2026: 132 passed, 4 skipped, 3 failed. Two are the phone and email sign-in tests, which both need `VITE_TURNSTILE_SITE_KEY` set in Netlify (step 2). The third was the touch-target test measuring the screen while it slid in; the test now waits for it to settle.
 
-## 2. Sign-in by SMS (**owner**, decisions D5 and Q4)
+## 2. Collector sign-in, without SMS (**owner**, decisions D5 and Q4)
 
-- [ ] Choose how codes are sent: a paid provider (Twilio, Vonage and others are built into Supabase) or an Android phone as an SMS gateway through Supabase's Send SMS hook.
-- [ ] Supabase dashboard → Authentication → Sign In / Providers → Phone: switch on, enter the provider's details.
-- [ ] For development, add test numbers there ("Test Phone Numbers and OTPs"), for example `220877000001=123456`, so no SMS is sent.
-- [ ] Authentication → Rate Limits: lower "SMS sent per hour" to what the budget allows (30 is the default).
+Supabase Auth hands each code to the app's database instead of texting it. It appears on the admin screen, and an admin calls the collector and reads it out. This is free, and suits 10-20 collectors signed up in person.
+
+- [ ] Apply `20261224120000_admin_sign_in_codes.sql` with `supabase db push`, regenerate the types, then publish the code that goes with it.
+- [ ] Supabase dashboard → Authentication → Hooks → **Send SMS**: choose Postgres, schema `public`, function `keep_sign_in_code`, and switch it on. Do this **before** the next step.
+- [ ] Authentication → Sign In / Providers → Phone: switch on. Set the code to 6 digits and its expiry to **3600** seconds: the app tells collectors a code works for an hour. If the dashboard insists on an SMS provider's details, stop and check: Supabase's documentation doesn't say whether they are needed with the hook on.
+- [ ] Try it: on the Join screen ask for a code with your own number, open `/#/admin` as an admin, and sign in with the code shown there. The code then disappears from the admin screen.
+- [ ] Agree who reads out codes, and the rule: **call the number on the screen; never give a code to someone who calls or messages you.** Whoever has a code can sign in as that collector.
+- [ ] Authentication → Rate Limits: "SMS sent per hour" also limits these codes (30 is the default, enough for the pilot).
 - [ ] Captcha: create a free Cloudflare Turnstile widget for the site's domain. Put the **secret** in Supabase (Authentication → Attack Protection → enable Captcha, provider Turnstile) and the **site key** in Netlify as the environment variable `VITE_TURNSTILE_SITE_KEY`, then redeploy. Switch both on together: with only the Supabase half, nobody can sign in.
+
+If the pilot outgrows this, point the same hook at a function that sends SMS (a paid provider, or an Android phone running an open-source gateway such as SMSGate), and change the wording in `join.signin.*` and the Privacy screen back to a text message.
 
 ## 3. First admin
 
-This works before SMS sign-in is switched on: an admin can sign in with a code sent by email. Only an address you add in the dashboard can sign in this way; the app never creates an account from the email form.
+This works before collector sign-in is switched on: an admin can sign in with a code sent by email. Only an address you add in the dashboard can sign in this way; the app never creates an account from the email form.
 
-**By email (no SMS needed):**
+**By email:**
 
 - [x] (Done 23 Nov 2026 for the first admin.) Supabase dashboard → Authentication → Users → Add user → Create new user: the admin's email address, any strong password (it is never used), and tick "Auto Confirm User".
 - [x] (Done 23 Nov 2026.) Authentication → Emails → Magic Link: add the line `Your SetSetal code is {{ .Token }}` to the message, so the email contains the code the app asks for (8 digits on the hosted project; the app takes 6 to 10). Without it, the email holds only a link, which the app doesn't use. Don't use `supabase config push` for this: `config.toml` holds local-development values (site URL, MFA, phone sign-ups) that would overwrite the live ones.

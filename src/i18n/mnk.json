@@ -341,6 +341,7 @@
   "admin.email.body": "",
   "admin.email.label": "",
   "admin.email.codeSent": "",
+  "admin.email.send": "",
   "admin.email.change": "",
   "admin.email.error.email": "",
   "admin.email.error.invalid": "",
@@ -367,5 +368,13 @@
   "privacy.short.signIn": "",
   "privacy.short.address": "",
   "privacy.short.location": "",
-  "privacy.short.sell": ""
+  "privacy.short.sell": "",
+  "admin.codes.title": "",
+  "admin.codes.rule": "",
+  "admin.codes.new": "",
+  "admin.codes.until": "",
+  "admin.codes.call": "",
+  "admin.codes.empty": "",
+  "admin.codes.unavailable": "",
+  "admin.codes.refresh": ""
 }

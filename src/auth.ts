@@ -1,5 +1,5 @@
-// Collector sign-in with a code sent by SMS (Supabase Auth), and admin sign-in
-// with a code sent by email until SMS is switched on. Residents never sign in. The session lives in localStorage, as supabase-js would keep it.
+// Collector sign-in with a 6-digit code (Supabase Auth) that an admin reads out
+// by phone, and admin sign-in with a code sent by email. Residents never sign in. The session lives in localStorage, as supabase-js would keep it.
 import { backendConfigured, call } from "./api";
 
 const SESSION_KEY = "setsetal.session.v1";

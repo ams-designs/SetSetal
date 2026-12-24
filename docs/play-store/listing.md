@@ -31,7 +31,7 @@ LISTINGS YOU CAN RELY ON
 • Found a wrong number or had a problem? Report it from the listing. Reports are anonymous.
 
 FOR COLLECTORS
-• Sign in with your phone number and a code sent by SMS. No password.
+• Sign in with your phone number and a code we read to you by phone. No password.
 • Say what you collect and where, then submit your listing for review.
 • Tap "I'm collecting today" so residents see you first.
 • Change or delete your listing at any time.

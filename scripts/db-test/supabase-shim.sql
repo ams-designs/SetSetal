@@ -4,6 +4,8 @@
 create role anon nologin noinherit;
 create role authenticated nologin noinherit;
 create role service_role nologin noinherit bypassrls;
+-- Supabase Auth runs its hooks as this role.
+create role supabase_auth_admin nologin noinherit;
 
 create schema auth;
 grant usage on schema auth to anon, authenticated, service_role;
@@ -12,6 +14,7 @@ create table auth.users (
   id uuid primary key,
   email text,
   phone text,
+  last_sign_in_at timestamptz,
   created_at timestamptz not null default now()
 );
 

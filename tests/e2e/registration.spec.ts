@@ -50,14 +50,14 @@ const approved: CollectorRow = {
 };
 
 test.describe("signing in", () => {
-  test("a collector signs in with a code sent to their phone", async ({ page, context }) => {
+  test("a collector signs in with a code read out to them", async ({ page, context }) => {
     const { codesSent } = await mockCollectorBackend(context);
     await page.goto("./#/join");
     await page.getByLabel("Your phone number").fill("87700 0001");
-    await page.getByRole("button", { name: "Send code" }).click();
-    await expect(page.getByText("We sent a code to +220877000001.")).toBeVisible();
+    await page.getByRole("button", { name: "Ask for my code" }).click();
+    await expect(page.getByText("SetSetal will call +220877000001", { exact: false })).toBeVisible();
     // The proof from the security check goes with the request, so a script
-    // can't run up the SMS bill.
+    // can't flood the admins with requests.
     expect(codesSent).toEqual([{ phone: "+220877000001", gotrue_meta_security: { captcha_token: "test-captcha-token-1" } }]);
 
     await page.getByLabel("6-digit code").fill("123456");
@@ -70,7 +70,7 @@ test.describe("signing in", () => {
     const { codesSent } = await mockCollectorBackend(context);
     await page.goto("./#/join");
     await page.getByLabel("Your phone number").fill("12ab");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Ask for my code" }).click();
     await expect(page.getByText("Enter the new 9-digit number", { exact: false })).toBeVisible();
     expect(codesSent).toHaveLength(0);
   });
@@ -82,24 +82,42 @@ test.describe("signing in", () => {
     const phone = page.getByLabel("Your phone number");
     for (const old of ["7677033", "3939450", "6388169", "2207677033", "+220 767 7033"]) {
       await phone.fill(old);
-      await page.getByRole("button", { name: "Send code" }).click();
+      await page.getByRole("button", { name: "Ask for my code" }).click();
       await expect(page.getByText("Enter the new 9-digit number", { exact: false }), old).toBeVisible();
     }
     expect(codesSent).toHaveLength(0);
     for (const [typed, sent] of [["877677033", "+220877677033"], ["220 83 393 9450", "+220833939450"],
       ["00220866388169", "+220866388169"], ["9986888", "+2209986888"], ["+447700900123", "+447700900123"]] as const) {
       await phone.fill(typed);
-      await page.getByRole("button", { name: "Send code" }).click();
-      await expect(page.getByText(`We sent a code to ${sent}.`)).toBeVisible();
+      await page.getByRole("button", { name: "Ask for my code" }).click();
+      await expect(page.getByText(`SetSetal will call ${sent} `, { exact: false })).toBeVisible();
       await page.getByRole("button", { name: "Use a different number" }).click();
     }
+  });
+
+  // The call that brings the code can make a small phone close the browser.
+  test("the app still waits for the code after it is closed, for an hour", async ({ page, context }) => {
+    await mockCollectorBackend(context);
+    await page.goto("./#/join");
+    await page.getByLabel("Your phone number").fill("877000001");
+    await page.getByRole("button", { name: "Ask for my code" }).click();
+    await expect(page.getByLabel("6-digit code")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("SetSetal will call +220877000001", { exact: false })).toBeVisible();
+    await expect(page.getByLabel("6-digit code")).toBeVisible();
+
+    await page.evaluate(() => localStorage.setItem("setsetal.code-phone.v1",
+      JSON.stringify({ phone: "+220877000001", at: Date.now() - 61 * 60_000 })));
+    await page.reload();
+    await expect(page.getByLabel("Your phone number")).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("setsetal.code-phone.v1"))).toBeNull();
   });
 
   test("a wrong code says so", async ({ page, context, consoleErrors }) => {
     await mockCollectorBackend(context, { verifyStatus: 403 });
     await page.goto("./#/join");
     await page.getByLabel("Your phone number").fill("877000001");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Ask for my code" }).click();
     await page.getByLabel("6-digit code").fill("000000");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByText("That code didn't work.", { exact: false })).toBeVisible();
@@ -110,7 +128,7 @@ test.describe("signing in", () => {
     await mockCollectorBackend(context, { otp: { status: 400, body: { msg: "Unsupported phone provider" } } });
     await page.goto("./#/join");
     await page.getByLabel("Your phone number").fill("877000001");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Ask for my code" }).click();
     await expect(page.getByText("Sign-in isn't available yet. Please try again later.")).toBeVisible();
     ignoreFailedRequests(consoleErrors);
   });

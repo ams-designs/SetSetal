@@ -87,11 +87,11 @@ Tap the picture of what happened (**They didn't come**, **They came late**, **Wr
 
 ### 1. Sign in with your phone
 
-Tap **I collect waste** or **Join**. Enter your phone number (all nine digits, or seven for Gamcel: +220 is already there) and tap **Send code**.
+Tap **I collect waste** or **Join**. Enter your phone number (all nine digits, or seven for Gamcel: +220 is already there) and tap **Ask for my code**.
 
 <img src="img/10-sign-in.png" alt="The sign-in form asking for a phone number" width="300">
 
-A 6-digit code arrives by SMS. Enter it and tap **Sign in**. There is no password.
+Someone from SetSetal calls you and reads out a 6-digit code. Enter it and tap **Sign in**. There is no password. The code works for an hour, and the app keeps waiting for it even if you close it.
 
 <img src="img/11-enter-code.png" alt="The form for entering the 6-digit code" width="300">
 
@@ -162,13 +162,21 @@ The admin screen has no button in the app. Open **https://setsetal.netlify.app/#
 
 ### 1. Sign in
 
-Enter the email address the project owner added for you, then the code from the email (until SMS codes are switched on). Once SMS works you can tap **Sign in with your phone instead** and use your phone number and SMS code, as a collector would. The app then checks that your account is on the list of admins. An account that isn't sees "This account isn't an admin".
+Enter the email address the project owner added for you, then the code from the email. You can also tap **Sign in with your phone instead** and use a code read out by another admin, as a collector would. The app then checks that your account is on the list of admins. An account that isn't sees "This account isn't an admin".
 
 <img src="img/20-admin-signed-out.png" alt="The admin screen asking for an email address, with Sign in with your phone instead" width="300">
 
 The top of the screen shows what needs attention: listings waiting, open reports and listings that are live. **Refresh**, at the very bottom, loads the latest.
 
 <img src="img/21-admin-overview.png" alt="The admin overview: counts of waiting listings, open reports and live listings, then the review queue" width="300">
+
+**Sign-in codes** shows collectors who are waiting to sign in. Tap **Check for new codes** to look again.
+
+<img src="img/21a-sign-in-codes.png" alt="A waiting number with its 6-digit code, when it stops working, and a Call button" width="300">
+
+- **Call the number shown** and read out the code. If someone else answers, don't give it.
+- **Never give a code to someone who calls or messages you**, even if they know the number: whoever has the code can change that collector's listing.
+- A code disappears once it is used, or after an hour. The collector can then ask for a new one.
 
 ### 2. Review a listing
 
@@ -233,7 +241,7 @@ After an approval, residents see the new listing the next time they open the app
 | What you see | Why | What to do |
 |---|---|---|
 | Listings marked **Demonstration listing** | No real collector has been approved yet, or the app couldn't reach the server and has nothing saved | Nothing; they are examples and have no phone numbers |
-| **"Sign-in isn't available yet"** | SMS sign-in has not been switched on | See the next section |
+| **"Sign-in isn't available yet"** | Collector sign-in has not been switched on | See the next section |
 | **"Too many attempts"** | Too many codes were requested | Wait a few minutes |
 | **"That code didn't work"** | Wrong or expired code | Tap **Use a different number** to start again |
 | **"You seem to be offline"** | No connection | Finding collectors still works from the saved copy; signing in and submitting need a connection |
@@ -245,7 +253,7 @@ After an approval, residents see the new listing the next time they open the app
 The app is built and tested, but these have to be done by the project owner before real collectors can sign up. The full steps are in [docs/pilot/launch-checklist.md](../pilot/launch-checklist.md).
 
 1. **Update the database.** The hosted Supabase project is paused and doesn't have the latest changes. Restore it, then run `supabase db push`.
-2. **Switch on SMS sign-in** in Supabase, with a provider and a spending limit.
+2. **Switch on collector sign-in** in Supabase. It needs no SMS provider.
 3. **Add the first admin:** they sign in once, then their account is added to the admin list in the Supabase SQL editor.
 4. **Add Brikama's neighbourhoods** on the admin screen under Areas.
 5. **Publish:** merge the `adlai_changes` branch into `main`.

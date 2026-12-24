@@ -1,4 +1,4 @@
-// The Join screen for collectors: sign in with an SMS code, fill in the
+// The Join screen for collectors: sign in with a code, fill in the
 // listing, check the preview, submit it for review, then follow its status.
 import { t, type MessageKey } from "./i18n";
 import {
@@ -23,13 +23,37 @@ let editing = false;
 // The form already holds the collector's input (for example after the preview).
 let formFilled = false;
 let myListing: MyListing | null = null;
-// The number the sign-in code was sent to.
-let codePhone = "";
+// The number waiting for a sign-in code. It is saved for an hour, as long as
+// the code works, because the call that brings the code can make a small phone
+// close the browser.
+const CODE_PHONE_KEY = "setsetal.code-phone.v1";
+let codePhone = savedCodePhone();
 // Whose listing the state above belongs to.
 let loadedFor: string | null = null;
 let submitting = false;
 // Where to go after signing in, when another screen sent the user here.
 let returnTo: "admin" | null = null;
+
+function savedCodePhone(): string {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CODE_PHONE_KEY) ?? "null") as { phone: string; at: number } | null;
+    if (saved && Date.now() - saved.at < 60 * 60 * 1000) return normalisePhone(String(saved.phone)) ?? "";
+    localStorage.removeItem(CODE_PHONE_KEY);
+  } catch {
+    // Storage blocked or damaged: ask for the number again.
+  }
+  return "";
+}
+
+function setCodePhone(phone: string): void {
+  codePhone = phone;
+  try {
+    if (phone) localStorage.setItem(CODE_PHONE_KEY, JSON.stringify({ phone, at: Date.now() }));
+    else localStorage.removeItem(CODE_PHONE_KEY);
+  } catch {
+    // Storage blocked: remembered for this visit only.
+  }
+}
 
 export function signInThen(screen: "admin"): void {
   returnTo = screen;
@@ -112,6 +136,7 @@ function showSignIn(): void {
   $("#signin-admin-note").hidden = returnTo !== "admin";
   $("#signin-phone-form").hidden = Boolean(codePhone);
   $("#signin-code-form").hidden = !codePhone;
+  $("#signin-code-sent").textContent = codePhone ? t("join.signin.codeSent", { phone: codePhone }) : "";
   if (captchaEnabled) void showCaptcha($("#signin-captcha"));
 }
 
@@ -160,8 +185,7 @@ async function handlePhone(event: SubmitEvent): Promise<void> {
     return;
   }
   feedback("#signin-feedback", null);
-  codePhone = phone;
-  $("#signin-code-sent").textContent = t("join.signin.codeSent", { phone });
+  setCodePhone(phone);
   showSignIn();
   $("#signin-code").focus();
 }
@@ -177,7 +201,7 @@ async function handleCode(event: SubmitEvent): Promise<void> {
     return;
   }
   feedback("#signin-feedback", null);
-  codePhone = "";
+  setCodePhone("");
   form.reset();
   if (returnTo) {
     const screen = returnTo;
@@ -189,7 +213,7 @@ async function handleCode(event: SubmitEvent): Promise<void> {
 }
 
 function changeNumber(): void {
-  codePhone = "";
+  setCodePhone("");
   feedback("#signin-feedback", null);
   showSignIn();
   $("#signin-phone").focus();
