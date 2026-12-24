@@ -87,7 +87,7 @@ Tap the picture of what happened (**They didn't come**, **They came late**, **Wr
 
 ### 1. Sign in with your phone
 
-Tap **I collect waste** or **Join**. Enter your phone number (seven digits is enough: +220 is already there) and tap **Send code**.
+Tap **I collect waste** or **Join**. Enter your phone number (all nine digits, or seven for Gamcel: +220 is already there) and tap **Send code**.
 
 <img src="img/10-sign-in.png" alt="The sign-in form asking for a phone number" width="300">
 

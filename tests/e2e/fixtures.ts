@@ -81,7 +81,7 @@ export { expect };
 export const COLLECTOR_ID = "00000000-0000-4000-8000-00000000000b";
 
 // Starts the page already signed in as a collector, skipping the SMS code.
-export async function signIn(page: Page, phone = "+2207000001", lastUsedDaysAgo = 0, expiresInMinutes = 60) {
+export async function signIn(page: Page, phone = "+220877000001", lastUsedDaysAgo = 0, expiresInMinutes = 60) {
   await page.addInitScript(([id, number, daysAgo, minutes]) => {
     if (sessionStorage.getItem("seeded")) return;
     sessionStorage.setItem("seeded", "1");
@@ -167,7 +167,7 @@ export async function mockCollectorBackend(context: BrowserContext, options: {
   });
   await context.route(/\/auth\/v1\/verify/, (route) => route.fulfill(
     (options.verifyStatus ?? 200) === 200
-      ? { json: { access_token: "test-token", refresh_token: "test-refresh", expires_in: 3600, user: { id: COLLECTOR_ID, phone: "2207000001" } } }
+      ? { json: { access_token: "test-token", refresh_token: "test-refresh", expires_in: 3600, user: { id: COLLECTOR_ID, phone: "220877000001" } } }
       : { status: options.verifyStatus, json: { msg: "Token has expired or is invalid" } }));
   await context.route(/\/auth\/v1\/logout/, (route) => route.fulfill({ status: 204, body: "" }));
   return { saved, codesSent, actions };

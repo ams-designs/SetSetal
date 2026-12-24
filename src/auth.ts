@@ -20,13 +20,19 @@ export interface Session {
 
 export type AuthResult = "ok" | "unavailable" | "offline" | "invalid" | "rate-limited" | "captcha" | "failed";
 
-// Accepts what people type in The Gambia: 7 local digits, 220…, 00220… or +220…
+// Africell, QCell and Comium numbers went from 7 digits to 9 in 2026 (87, 83 or
+// 86 in front), and the old ones no longer connect. Gamcel stayed at 7.
+// shortcut: refuses only old numbers starting 3, 6 or 7, the ranges confirmed as
+// moved; add others once PURA or an operator confirms them.
+const GAMBIAN = /^\+220([0-24589]\d{6}|\d{9})$/;
+
+// Accepts what people type in The Gambia: the local digits, 220…, 00220… or +220…
 export function normalisePhone(input: string): string | null {
   let phone = input.replace(/[\s\-().]/g, "");
-  if (/^\d{7}$/.test(phone)) phone = `+220${phone}`;
+  if (/^(\d{7}|\d{9})$/.test(phone)) phone = `+220${phone}`;
   else if (/^00\d+$/.test(phone)) phone = `+${phone.slice(2)}`;
-  else if (/^220\d{7}$/.test(phone)) phone = `+${phone}`;
-  return /^\+[1-9]\d{6,14}$/.test(phone) ? phone : null;
+  else if (/^220(\d{7}|\d{9})$/.test(phone)) phone = `+${phone}`;
+  return (phone.startsWith("+220") ? GAMBIAN : /^\+[1-9]\d{6,14}$/).test(phone) ? phone : null;
 }
 
 function readSession(): Session | null {

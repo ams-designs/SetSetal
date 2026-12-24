@@ -11,7 +11,7 @@ const approved: CollectorRow = {
   consent_at: "2026-10-26T10:00:00Z",
   status: "approved",
   available_on: null,
-  collector_contacts: { phone: "+2207123456", whatsapp: null },
+  collector_contacts: { phone: "+220877123456", whatsapp: null },
   collector_areas: [{ area_id: "brikama" }],
   collector_waste_types: [{ waste_type_id: "household" }]
 };
@@ -76,7 +76,7 @@ test.describe("collecting today", () => {
 test.describe("residents see who is collecting today", () => {
   const row = (name: string, available: boolean) => ({
     id: `8b0c7a52-3f1e-4f43-9a51-${name.length.toString().padStart(12, "0")}`, name, vehicle_type: "tricycle", description: "",
-    phone: "+2207000001", whatsapp: null, areas: ["brikama"], waste_types: ["household"], available_today: available
+    phone: "+220877000001", whatsapp: null, areas: ["brikama"], waste_types: ["household"], available_today: available
   });
 
   test("the listing is labelled and comes first; the rest stay in name order", async ({ page, context }) => {
@@ -126,7 +126,7 @@ test.describe("deleting an account", () => {
     await page.getByRole("button", { name: "Keep my account" }).click();
     await expect(page.getByText("It can't be undone.", { exact: false })).toBeHidden();
     expect(actions).toEqual([]);
-    await expect(page.getByText("Signed in as +2207000001")).toBeVisible();
+    await expect(page.getByText("Signed in as +220877000001")).toBeVisible();
   });
 
   test("confirming deletes the account and signs out on this phone", async ({ page, context }) => {
@@ -148,7 +148,7 @@ test.describe("deleting an account", () => {
     await page.getByRole("button", { name: "Delete my listing and account" }).click();
     await page.getByRole("button", { name: "Yes, delete everything" }).click();
     await expect(page.getByText("We couldn't confirm that.", { exact: false })).toBeVisible();
-    await expect(page.getByText("Signed in as +2207000001")).toBeVisible();
+    await expect(page.getByText("Signed in as +220877000001")).toBeVisible();
     ignoreFailedRequests(consoleErrors);
   });
 });
@@ -161,26 +161,26 @@ test.describe("the sign-in security check", () => {
     await page.addInitScript(() => { (window as Window & { turnstileHold?: boolean }).turnstileHold = true; });
     const { codesSent } = await mockCollectorBackend(context);
     await page.goto("./#/join");
-    await page.getByLabel("Your phone number").fill("7000001");
+    await page.getByLabel("Your phone number").fill("877000001");
     await page.getByRole("button", { name: "Send code" }).click();
     await expect(page.getByRole("button", { name: "Sending…" })).toBeDisabled();
     expect(codesSent).toHaveLength(0);
     // The check passes while the collector waits, and the code goes out.
     await page.evaluate(() => (window as Window & { turnstilePass?: () => void }).turnstilePass?.());
-    await expect(page.getByText("We sent a code to +2207000001.")).toBeVisible();
+    await expect(page.getByText("We sent a code to +220877000001.")).toBeVisible();
     expect(codesSent).toHaveLength(1);
   });
 
   test("each code request uses a new proof", async ({ page, context }) => {
     const { codesSent } = await mockCollectorBackend(context);
     await page.goto("./#/join");
-    await page.getByLabel("Your phone number").fill("7000001");
+    await page.getByLabel("Your phone number").fill("877000001");
     await page.getByRole("button", { name: "Send code" }).click();
-    await expect(page.getByText("We sent a code to +2207000001.")).toBeVisible();
+    await expect(page.getByText("We sent a code to +220877000001.")).toBeVisible();
     await page.getByRole("button", { name: "Use a different number" }).click();
-    await page.getByLabel("Your phone number").fill("7000002");
+    await page.getByLabel("Your phone number").fill("877000002");
     await page.getByRole("button", { name: "Send code" }).click();
-    await expect(page.getByText("We sent a code to +2207000002.")).toBeVisible();
+    await expect(page.getByText("We sent a code to +220877000002.")).toBeVisible();
     const tokens = (codesSent as { gotrue_meta_security: { captcha_token: string } }[]).map((body) => body.gotrue_meta_security.captcha_token);
     expect(new Set(tokens).size).toBe(2);
   });
@@ -188,7 +188,7 @@ test.describe("the sign-in security check", () => {
   test("a refused check is explained", async ({ page, context, consoleErrors }) => {
     await mockCollectorBackend(context, { otp: { status: 400, body: { msg: "captcha verification process failed" } } });
     await page.goto("./#/join");
-    await page.getByLabel("Your phone number").fill("7000001");
+    await page.getByLabel("Your phone number").fill("877000001");
     await page.getByRole("button", { name: "Send code" }).click();
     await expect(page.getByText("The security check didn't pass. Please try again.")).toBeVisible();
     ignoreFailedRequests(consoleErrors);

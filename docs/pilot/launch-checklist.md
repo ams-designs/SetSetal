@@ -21,7 +21,7 @@ Do these once, in order. Steps marked **owner** need a decision or an account th
 
 - [ ] Choose how codes are sent: a paid provider (Twilio, Vonage and others are built into Supabase) or an Android phone as an SMS gateway through Supabase's Send SMS hook.
 - [ ] Supabase dashboard → Authentication → Sign In / Providers → Phone: switch on, enter the provider's details.
-- [ ] For development, add test numbers there ("Test Phone Numbers and OTPs"), for example `2207000001=123456`, so no SMS is sent.
+- [ ] For development, add test numbers there ("Test Phone Numbers and OTPs"), for example `220877000001=123456`, so no SMS is sent.
 - [ ] Authentication → Rate Limits: lower "SMS sent per hour" to what the budget allows (30 is the default).
 - [ ] Captcha: create a free Cloudflare Turnstile widget for the site's domain. Put the **secret** in Supabase (Authentication → Attack Protection → enable Captcha, provider Turnstile) and the **site key** in Netlify as the environment variable `VITE_TURNSTILE_SITE_KEY`, then redeploy. Switch both on together: with only the Supabase half, nobody can sign in.
 
@@ -40,7 +40,7 @@ This works before SMS sign-in is switched on: an admin can sign in with a code s
 **By phone (once step 2 is done):**
 
 - [ ] The admin signs in once on the Join screen with their own phone.
-- [ ] In the SQL editor: `insert into public.admins (user_id) select id from auth.users where phone = '2207XXXXXX';` (the number without `+`).
+- [ ] In the SQL editor: `insert into public.admins (user_id) select id from auth.users where phone = '220XXXXXXXXX';` (the number without `+`).
 - [ ] Open `/#/admin` on that phone: the review queue appears.
 
 ## 4. Areas

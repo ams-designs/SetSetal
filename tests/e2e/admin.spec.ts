@@ -10,7 +10,7 @@ const waiting = {
   consent_at: "2026-10-26T10:00:00Z",
   status: "submitted",
   updated_at: "2026-10-26T10:00:00Z",
-  collector_contacts: { phone: "+2207123456", whatsapp: null },
+  collector_contacts: { phone: "+220877123456", whatsapp: null },
   collector_areas: [{ area_id: "brikama" }],
   collector_waste_types: [{ waste_type_id: "household" }, { waste_type_id: "garden" }]
 };
@@ -215,7 +215,7 @@ test("an admin sees the review queue, live listings, reports and history", async
   await page.goto("./#/admin");
   await expect(page.getByRole("heading", { name: "Review queue (1)" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 3, name: "Fatou's carts" })).toBeVisible();
-  await expect(page.locator(".admin-card").first()).toContainText("+2207123456");
+  await expect(page.locator(".admin-card").first()).toContainText("+220877123456");
   await expect(page.locator(".admin-card").first()).toContainText("Household bags, Garden waste");
   await expect(page.getByText("The cart blocks the road")).toBeVisible();
   // History text from the server is shown as text.
@@ -319,7 +319,7 @@ test("signing out clears the admin screen for the next person", async ({ page, c
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.goto("./#/admin");
   await expect(page.getByText("Sign in to use the admin tools.")).toBeVisible();
-  await expect(page.getByText("+2207123456")).toHaveCount(0);
+  await expect(page.getByText("+220877123456")).toHaveCount(0);
 });
 
 test("signing in from the admin screen says why", async ({ page }) => {
