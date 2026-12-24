@@ -110,7 +110,7 @@
   "join.areas.loadError": "We couldn't load the list of areas. Check your connection and try again.",
   "join.consentNote": "Without this, residents can see your listing but can't contact you. You can change it at any time.",
   "join.reviewNote": "An admin checks every listing before residents can see it.",
-  "join.error.whatsapp": "Enter the new 9-digit number, like 877123456. Gamcel numbers still have 7 digits. For another country, start with +. Or leave it empty.",
+  "join.error.whatsapp": "Enter the WhatsApp number with 7 or 9 digits. For another country, start with +. Or leave it empty.",
   "join.status.title": "Your listing",
   "join.status.submitted": "Waiting for review",
   "join.status.submittedBody": "An admin will check your listing. Residents can't see it yet.",

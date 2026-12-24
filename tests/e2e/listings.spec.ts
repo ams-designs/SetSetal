@@ -36,9 +36,20 @@ test("a consented listing offers Call and WhatsApp", async ({ page, context }) =
   await expectScreen(page, "Collector profile");
   await expect(page.getByRole("link", { name: "Call Brikama Donkey Cart" })).toHaveAttribute("href", "tel:+220877000001");
   await expect(page.getByRole("link", { name: "Message Brikama Donkey Cart on WhatsApp" }))
-    .toHaveAttribute("href", "https://wa.me/220877000001?text=" +
+    .toHaveAttribute("href", "https://wa.me/2207000001?text=" +
       encodeURIComponent("Hello, I found you on SetSetal. I'd like to arrange a waste collection."));
 });
+
+// Gambian WhatsApp accounts kept the old 7-digit number when calls moved to 9.
+for (const [saved, opened] of [["+220833939450", "2203939450"], ["+2207677033", "2207677033"],
+  ["+2209986888", "2209986888"], ["+447700900123", "447700900123"]] as const) {
+  test(`WhatsApp for ${saved} opens ${opened}`, async ({ page, context }) => {
+    await mockListings(context, [{ ...cart, whatsapp: saved }]);
+    await page.goto(`./#/collector/${cart.id}`);
+    await expect(page.getByRole("link", { name: "Message Brikama Donkey Cart on WhatsApp" }))
+      .toHaveAttribute("href", new RegExp(`^https://wa\\.me/${opened}\\?text=`));
+  });
+}
 
 test("a listing without contact details shows no contact links", async ({ page, context }) => {
   await mockListings(context, [van]);

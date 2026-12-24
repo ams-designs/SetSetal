@@ -6,7 +6,7 @@ import {
 } from "./data/lookups";
 import { reloadListings, vehicleOptions, wasteOptions } from "./listings";
 import { icon, vehiclePicture, wastePicture, type UiIcon } from "./icons";
-import { currentSession, forgetSession, normalisePhone, requestCode, signOut, verifyCode, type AuthResult } from "./auth";
+import { currentSession, forgetSession, normalisePhone, normaliseWhatsapp, requestCode, signOut, verifyCode, type AuthResult } from "./auth";
 import { captchaEnabled, showCaptcha, takeCaptchaToken } from "./captcha";
 import {
   deleteAccount, fetchMyListing, saveMyListing, setAvailability,
@@ -368,7 +368,7 @@ function stepIsValid(index: number): boolean {
   switch (fieldset.dataset.step) {
     case "phone":
       if (!normalisePhone(value("phone"))) return error("join.error.phone", "#provider-phone");
-      if (value("whatsapp") && !normalisePhone(value("whatsapp"))) return error("join.error.whatsapp", "#provider-whatsapp");
+      if (value("whatsapp") && !normaliseWhatsapp(value("whatsapp"))) return error("join.error.whatsapp", "#provider-whatsapp");
       return true;
     case "vehicle":
       return isVehicle(value("vehicle")) || error("join.error.lists", "#provider-vehicle-options input");
@@ -432,7 +432,7 @@ function handleRegistration(event: SubmitEvent): void {
     vehicle: value("vehicle"),
     description: value("description"),
     phone: normalisePhone(value("phone")) ?? "",
-    whatsapp: whatsapp ? normalisePhone(whatsapp) ?? "" : "",
+    whatsapp: whatsapp ? normaliseWhatsapp(whatsapp) ?? "" : "",
     areas: checkedValues("#provider-area-options").filter((id) => areas().some((area) => area.id === id)),
     waste: checkedValues("#provider-waste-options").filter(isWaste),
     consent: $<HTMLInputElement>("#provider-consent").checked

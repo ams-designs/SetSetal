@@ -80,7 +80,7 @@ test.describe("signing in", () => {
     const { codesSent } = await mockCollectorBackend(context);
     await page.goto("./#/join");
     const phone = page.getByLabel("Your phone number");
-    for (const old of ["7677033", "3939450", "6388169", "2207677033", "+220 767 7033"]) {
+    for (const old of ["7677033", "3939450", "6388169", "2123456", "5123456", "2207677033", "+220 767 7033"]) {
       await phone.fill(old);
       await page.getByRole("button", { name: "Ask for my code" }).click();
       await expect(page.getByText("Enter the new 9-digit number", { exact: false }), old).toBeVisible();
@@ -177,6 +177,10 @@ test.describe("registering", () => {
     await next(page);
     await expect(page.getByText("Or leave it empty.", { exact: false })).toBeVisible();
     await expect(stepCount(page)).toHaveText("Step 2 of 6");
+    // The old 7 digits are right for WhatsApp, though not for calls.
+    await page.getByLabel("WhatsApp number (optional)").fill("7677033");
+    await next(page);
+    await expect(stepCount(page)).toHaveText("Step 3 of 6");
   });
 
   test("the preview shows what residents will see and submits it for review", async ({ page, context }) => {

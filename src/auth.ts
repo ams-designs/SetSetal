@@ -20,20 +20,23 @@ export interface Session {
 
 export type AuthResult = "ok" | "unavailable" | "offline" | "invalid" | "rate-limited" | "captcha" | "failed";
 
-// Africell, QCell and Comium numbers went from 7 digits to 9 in 2026 (87, 83 or
-// 86 in front), and the old ones no longer connect. Gamcel stayed at 7.
-// shortcut: refuses only old numbers starting 3, 6 or 7, the ranges confirmed as
-// moved; add others once PURA or an operator confirms them.
-const GAMBIAN = /^\+220([0-24589]\d{6}|\d{9})$/;
+// Gambian numbers went from 7 digits to 9 in 2026 (for example 87 in front for
+// Africell), and the old ones no longer connect. Only Gamcel, whose numbers
+// start with 9, stayed at 7.
+const GAMBIAN = /^\+220(9\d{6}|\d{9})$/;
+// WhatsApp still knows people by the old 7 digits, so it takes either.
+const GAMBIAN_WHATSAPP = /^\+220(\d{7}|\d{9})$/;
 
 // Accepts what people type in The Gambia: the local digits, 220…, 00220… or +220…
-export function normalisePhone(input: string): string | null {
+export function normalisePhone(input: string, gambian = GAMBIAN): string | null {
   let phone = input.replace(/[\s\-().]/g, "");
   if (/^(\d{7}|\d{9})$/.test(phone)) phone = `+220${phone}`;
   else if (/^00\d+$/.test(phone)) phone = `+${phone.slice(2)}`;
   else if (/^220(\d{7}|\d{9})$/.test(phone)) phone = `+${phone}`;
-  return (phone.startsWith("+220") ? GAMBIAN : /^\+[1-9]\d{6,14}$/).test(phone) ? phone : null;
+  return (phone.startsWith("+220") ? gambian : /^\+[1-9]\d{6,14}$/).test(phone) ? phone : null;
 }
+
+export const normaliseWhatsapp = (input: string): string | null => normalisePhone(input, GAMBIAN_WHATSAPP);
 
 function readSession(): Session | null {
   try {

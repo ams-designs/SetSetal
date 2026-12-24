@@ -279,10 +279,15 @@ const wastePictures = (waste: readonly WasteId[]): string => `
             <li>${wastePicture(id)}<span>${escapeHTML(wasteLabel(id))}</span></li>`).join("")}
           </ul>`;
 
+// WhatsApp accounts kept the old 7-digit Gambian number, so the two digits added
+// in 2026 come off: +220 87 7123456 → 220 7123456.
+// shortcut: assumes no account uses 9 digits; drop this once WhatsApp moves over.
+const whatsappNumber = (number: string): string => number.replace(/^\+220\d{2}(\d{7})$/, "+220$1").slice(1);
+
 // wa.me takes the number without the leading +. The message is only a
 // suggestion the resident can change before sending.
 const whatsappHref = (number: string): string =>
-  `https://wa.me/${escapeHTML(number.slice(1))}?text=${escapeHTML(encodeURIComponent(t("profile.whatsappText")))}`;
+  `https://wa.me/${escapeHTML(whatsappNumber(number))}?text=${escapeHTML(encodeURIComponent(t("profile.whatsappText")))}`;
 
 // Call and WhatsApp sit on the card itself, under the same rule as the
 // profile: only for an approved listing whose collector agreed (product rule
